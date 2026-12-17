@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#071522">
+<title>给你的一份圣诞礼物 🎄</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;font-family:system-ui,-apple-system,"PingFang SC",sans-serif;background:radial-gradient(ellipse at 50% 35%,#17364a 0,#091c2a 48%,#030b14 100%);color:#fff}
+canvas{position:absolute;inset:0;width:100%;height:100%}
+.intro{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;background:linear-gradient(180deg,#061522dd,#06152299);z-index:3;transition:opacity .8s,visibility .8s}
+.intro.hide{opacity:0;visibility:hidden}.card{max-width:440px;padding:38px 28px;border:1px solid #d8c18a77;border-radius:24px;background:#102637bb;box-shadow:0 20px 80px #0008;backdrop-filter:blur(12px)}
+.kicker{letter-spacing:.35em;color:#e4c98d;font-size:12px}.card h1{font-family:Georgia,serif;font-size:clamp(34px,8vw,54px);font-weight:400;margin:18px 0 12px;color:#f3dfad}.card p{line-height:1.9;color:#d8e2e8;font-size:15px}.open{margin-top:22px;border:0;border-radius:999px;padding:13px 30px;background:linear-gradient(135deg,#e8d19a,#b99352);color:#17232a;font-size:15px;font-weight:700;cursor:pointer;box-shadow:0 8px 28px #0005}
+.caption{position:absolute;top:7%;left:0;right:0;text-align:center;pointer-events:none;text-shadow:0 2px 14px #000}.caption h2{font-family:Georgia,serif;font-weight:400;color:#f1dba5;font-size:clamp(26px,6vw,42px);margin:0 0 8px}.caption p{font-size:13px;letter-spacing:.18em;color:#d2e0e7;margin:0}
+.hint{position:absolute;bottom:26px;left:0;right:0;text-align:center;color:#c5d2d8a8;font-size:12px;letter-spacing:.12em;pointer-events:none}
+</style>
+</head>
+<body>
+<canvas id="scene"></canvas>
+<div class="caption"><h2>Merry Christmas</h2><p>愿每一个平凡的日子，都有温柔与惊喜</p></div>
+<div class="hint">轻触屏幕 · 点亮一场小小的烟花</div>
+<section class="intro" id="intro"><div class="card">
+<div class="kicker">A LITTLE GIFT FOR YOU</div>
+<h1>Merry<br>Christmas</h1>
+<p>在这个冬天，送你一份小小的浪漫。<br>愿你眼里有光，心中有爱，<br>所念之事皆有回响。</p>
+<button class="open" id="open">开启礼物 ✨</button>
+</div></section>
+<script>
+(()=>{const c=document.getElementById('scene'),ctx=c.getContext('2d');let w,h,dpr,stars=[],flakes=[],sparks=[],opened=false,angle=0;
+function resize(){dpr=Math.min(devicePixelRatio||1,2);w=innerWidth;h=innerHeight;c.width=w*dpr;c.height=h*dpr;c.style.width=w+'px';c.style.height=h+'px';ctx.setTransform(dpr,0,0,dpr,0,0);stars=Array.from({length:100},()=>({x:Math.random()*w,y:Math.random()*h*.8,r:Math.random()*1.5+.3,a:Math.random()}));flakes=Array.from({length:Math.min(100,Math.floor(w/5))},()=>({x:Math.random()*w,y:Math.random()*h,s:Math.random()*2+1,v:Math.random()*.8+.3,drift:Math.random()*1.2-.6}));}
+function tree(){let cx=w/2,base=h*.83,th=Math.min(h*.53,w*.72),top=base-th;ctx.save();ctx.translate(cx,0);ctx.rotate(Math.sin(angle)*.035);
+let layers=7;for(let i=0;i<layers;i++){let y=top+th*(i/layers),yy=top+th*((i+1.2)/layers),half=th*.39*(i+1)/layers;ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(-half,yy);ctx.lineTo(half,yy);ctx.closePath();let g=ctx.createLinearGradient(-half,y,half,yy);g.addColorStop(0,'#123c35');g.addColorStop(.5,'#1d6650');g.addColorStop(1,'#0b302b');ctx.fillStyle=g;ctx.shadowColor='#07110e';ctx.shadowBlur=10;ctx.fill();}
+ctx.shadowBlur=0;ctx.fillStyle='#795332';ctx.fillRect(-th*.035,base-th*.02,th*.07,th*.12);
+for(let i=0;i<95;i++){let t=(i+.5)/95,y=top+th*t*.92,half=th*.39*t,x=(Math.sin(i*12.989)*.5+.5)*2*half-half;let colors=['#f5d88b','#e85c59','#83c9db','#f7edc4'];ctx.beginPath();ctx.arc(x,y,2.1+(i%4)*.35,0,Math.PI*2);ctx.fillStyle=colors[i%4];ctx.shadowColor=colors[i%4];ctx.shadowBlur=9;ctx.fill();}
+ctx.shadowBlur=0;ctx.fillStyle='#f5d88b';ctx.shadowColor='#f5d88b';ctx.shadowBlur=22;ctx.beginPath();ctx.arc(0,top,9,0,Math.PI*2);ctx.fill();ctx.restore();}
+function burst(x,y){for(let i=0;i<65;i++){let a=Math.random()*Math.PI*2,s=Math.random()*4+1;sparks.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:1,color:['#f5d88b','#f5f0df','#e86d68','#8ed6e5'][i%4]});}}
+function draw(){ctx.clearRect(0,0,w,h);for(const s of stars){ctx.globalAlpha=.3+.7*Math.abs(Math.sin(Date.now()*.001+s.a*8));ctx.fillStyle='#fff1c9';ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,7);ctx.fill();}ctx.globalAlpha=1;
+if(opened)tree();for(const f of flakes){ctx.fillStyle='#eaf5ff';ctx.globalAlpha=.75;ctx.beginPath();ctx.arc(f.x,f.y,f.s,0,7);ctx.fill();f.y+=f.v;f.x+=f.drift;if(f.y>h+5){f.y=-5;f.x=Math.random()*w;}}ctx.globalAlpha=1;
+for(let i=sparks.length-1;i>=0;i--){let p=sparks[i];ctx.globalAlpha=p.life;ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(p.x,p.y,2.2,0,7);ctx.fill();p.x+=p.vx;p.y+=p.vy;p.vy+=.035;p.life-=.016;if(p.life<=0)sparks.splice(i,1);}ctx.globalAlpha=1;angle+=.006;requestAnimationFrame(draw);}
+document.getElementById('open').addEventListener('click',()=>{opened=true;document.getElementById('intro').classList.add('hide');burst(w/2,h*.28);});
+c.addEventListener('pointerdown',e=>{if(opened)burst(e.clientX,e.clientY);});addEventListener('resize',resize);resize();draw();
+})();
+</script>
+</body></html>
